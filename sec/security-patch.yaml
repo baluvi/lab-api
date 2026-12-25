@@ -1,0 +1,14 @@
+spec:
+  template:
+    spec:
+      securityContext: {runAsUser: 10002}
+      containers:
+        - name: web
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]

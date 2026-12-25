@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: "${ST}-web"}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: "${ST}-web-read"}
+rules:
+  - {apiGroups: [""], resources: [configmaps], resourceNames: [web-config], verbs: [get]}
+  - {apiGroups: [""], resources: [secrets], resourceNames: ["${ST}-db-cred"], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: "${ST}-web-read"}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: "${ST}-web-read"}
+subjects: [{kind: ServiceAccount, name: "${ST}-web"}]
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: "${ST}-web-token"
+  annotations: {kubernetes.io/service-account.name: "${ST}-web"}
+type: kubernetes.io/service-account-token
